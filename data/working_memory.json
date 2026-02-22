@@ -1,0 +1,53 @@
+{
+  "version": "1.0",
+  "last_updated": "2026-02-22T11:24:28.715567",
+  "items": [
+    {
+      "id": "846e5638",
+      "content": "明天檢查服務器磁盤空間",
+      "created_at": "2026-02-22T11:24:23.073170",
+      "priority": "high",
+      "tags": ["ops", "maintenance"],
+      "estimated_duration_minutes": 15,
+      "status": "pending",
+      "context": {
+        "source": "user_request",
+        "notes": "用戶提到最近上傳了很多文件"
+      },
+      "updated_at": "2026-02-22T11:24:23.073170"
+    },
+    {
+      "id": "353f3c58",
+      "content": "研究新的 LLM 模型更新",
+      "created_at": "2026-02-22T11:24:23.121471",
+      "priority": "medium",
+      "tags": ["research", "ai"],
+      "estimated_duration_minutes": 60,
+      "status": "pending",
+      "context": {
+        "source": "user_request",
+        "notes": ""
+      },
+      "updated_at": "2026-02-22T11:24:23.121471"
+    },
+    {
+      "id": "832523d9",
+      "content": "整理工作空間文件",
+      "created_at": "2026-02-22T11:24:23.172861",
+      "priority": "low",
+      "tags": ["cleanup"],
+      "estimated_duration_minutes": null,
+      "status": "pending",
+      "context": {
+        "source": "user_request",
+        "notes": ""
+      },
+      "updated_at": "2026-02-22T11:24:23.172861"
+    }
+  ],
+  "metadata": {
+    "total_items": 3,
+    "pending_count": 3,
+    "completed_count": 0
+  }
+}

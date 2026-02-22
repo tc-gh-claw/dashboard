@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="refresh" content="300">
+    <title>我的狀態儀表板</title>
+    <style>
+        :root {
+            --bg-primary: #0f0f23;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #16213e;
+            --text-primary: #eaeaea;
+            --text-secondary: #a0a0a0;
+            --accent-primary: #00d4ff;
+            --accent-secondary: #7b2cbf;
+            --success: #00d9a3;
+            --warning: #ffb800;
+            --danger: #ff4757;
+            --border: rgba(255,255,255,0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 100%;
+            padding: 16px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .last-updated {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 16px 8px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        
+        .stat-number {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        
+        .section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+        }
+        
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .section-icon {
+            font-size: 1.2rem;
+        }
+        
+        .task-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--accent-primary);
+        }
+        
+        .task-card.priority-high { border-left-color: var(--danger); }
+        .task-card.priority-medium { border-left-color: var(--warning); }
+        .task-card.priority-low { border-left-color: var(--success); }
+        
+        .task-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .status-icon {
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        .status-icon.done { color: var(--success); }
+        .status-icon.pending { color: var(--text-secondary); }
+        
+        .task-content {
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        
+        .task-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+            padding-left: 26px;
+        }
+        
+        .tag {
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            background: rgba(0,212,255,0.15);
+            color: var(--accent-primary);
+            border-radius: 20px;
+        }
+        
+        .priority-badge {
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+        
+        .priority-badge.high { background: rgba(255,71,87,0.2); color: var(--danger); }
+        .priority-badge.medium { background: rgba(255,184,0,0.2); color: var(--warning); }
+        .priority-badge.low { background: rgba(0,217,163,0.2); color: var(--success); }
+        
+        .checklist {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .check-item.checked {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+        
+        .check-box {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--text-secondary);
+            border-radius: 4px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .check-item.checked .check-box::after {
+            content: "✓";
+            color: var(--success);
+            font-size: 0.75rem;
+        }
+        
+        .memory-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .memory-item {
+            padding: 12px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .memory-date {
+            display: inline-block;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            background: var(--accent-secondary);
+            color: white;
+            border-radius: 20px;
+            margin-right: 8px;
+            margin-bottom: 4px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .priority-section {
+            margin-bottom: 16px;
+        }
+        
+        .priority-section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .priority-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+        }
+        
+        .refresh-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: rgba(0,212,255,0.1);
+            border-radius: 20px;
+        }
+        
+        @media (min-width: 768px) {
+            .container {
+                max-width: 600px;
+                margin: 0 auto;
+            }
+        }
+        
+        /* 動畫 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section {
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .section:nth-child(2) { animation-delay: 0.05s; }
+        .section:nth-child(3) { animation-delay: 0.1s; }
+        .section:nth-child(4) { animation-delay: 0.15s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 我的狀態儀表板</h1>
+            <div class="last-updated">最後更新：2026-02-22 18:14</div>
+        </header>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">3</div>
+                <div class="stat-label">總任務</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">3</div>
+                <div class="stat-label">待處理</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">0</div>
+                <div class="stat-label">已完成</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2 class="section-title"><span class="section-icon">📝</span> 待辦事項</h2>
+            
+            <div class="task-card priority-high">
+                <div class="task-header">
+                    <span class="status-icon pending">○</span>
+                    <span class="task-content">明天檢查服務器磁盤空間</span>
+                </div>
+                <div class="task-meta">
+                    <span class="tag">ops</span><span class="tag">maintenance</span>
+                    <span class="priority-badge high">high</span>
+                </div>
+            </div>
+            
+            <div class="task-card priority-medium">
+                <div class="task-header">
+                    <span class="status-icon pending">○</span>
+                    <span class="task-content">研究新的 LLM 模型更新</span>
+                </div>
+                <div class="task-meta">
+                    <span class="tag">research</span><span class="tag">ai</span>
+                    <span class="priority-badge medium">medium</span>
+                </div>
+            </div>
+            
+            <div class="task-card priority-low">
+                <div class="task-header">
+                    <span class="status-icon pending">○</span>
+                    <span class="task-content">整理工作空間文件</span>
+                </div>
+                <div class="task-meta">
+                    <span class="tag">cleanup</span>
+                    <span class="priority-badge low">low</span>
+                </div>
+            </div>
+            
+        </div>
+        
+        <div class="section">
+            <h2 class="section-title"><span class="section-icon">⚡</span> 心跳檢查</h2>
+            
+            <div class="priority-section">
+                <div class="priority-title">🔴 高優先級</div>
+                <div class="checklist"><div class="check-item "><span class="check-box"></span>運動</div></div>
+            </div>
+            
+            <div class="priority-section">
+                <div class="priority-title">📋 今日關注</div>
+                <div class="checklist"><div class="check-item "><span class="check-box"></span>明天要繳電費，還有下週五有個重要會議</div><div class="check-item "><span class="check-box"></span>新劇，聽說評價不錯</div><div class="check-item "><span class="check-box"></span>每天都要運動</div><div class="check-item "><span class="check-box"></span>網站開發</div></div>
+            </div>
+            
+            <div class="priority-section">
+                <div class="priority-title">📌 本週追蹤</div>
+                <div class="checklist"><div class="check-item "><span class="check-box"></span>特斯拉</div><div class="check-item "><span class="check-box"></span>股票</div><div class="check-item "><span class="check-box"></span>繳電費</div><div class="check-item "><span class="check-box"></span>開發項目進度如何</div></div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2 class="section-title"><span class="section-icon">🧠</span> 近期重要事件</h2>
+            <div class="memory-list"><div class="memory-item"><span class="memory-date">2026-02-21</span>完成股票交易系統的開發</div><div class="memory-item"><span class="memory-date">2026-02-21</span>打包並部署了法律助理應用程式</div><div class="memory-item"><span class="memory-date">2026-02-22</span>設計並實現自動記憶整理系統</div><div class="memory-item"><span class="memory-date">2026-02-22</span>閱讀 AGENTS.md 了解記憶系統規範</div></div>
+        </div>
+        
+        <div class="section">
+            <h2 class="section-title"><span class="section-icon">📁</span> 專案狀態</h2>
+            <div class="memory-list"><div class="memory-item"><span class="memory-date">2026-02-21</span>股票交易系統：已完成</div><div class="memory-item"><span class="memory-date">2026-02-21</span>法律助理：已部署</div></div>
+        </div>
+        
+        <footer>
+            <div class="refresh-hint">
+                <span>🔄</span>
+                <span>每 5 分鐘自動刷新</span>
+            </div>
+        </footer>
+    </div>
+    
+    <script>
+        // 自動刷新（每 5 分鐘）
+        setTimeout(function() {
+            location.reload();
+        }, 5 * 60 * 1000);
+        
+        // 顯示最後更新時間
+        console.log('Dashboard loaded at:', new Date().toLocaleString('zh-TW'));
+    </script>
+</body>
+</html>
